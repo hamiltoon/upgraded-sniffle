@@ -1,0 +1,26 @@
+{
+  "name": "fullstack-template-api",
+  "version": "1.0.0",
+  "description": "Full-stack template GraphQL API for Cloudflare Workers",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "d1:create": "wrangler d1 create your-database-name",
+    "d1:migrate": "wrangler d1 execute your-database-name --file=schema.sql",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage"
+  },
+  "keywords": ["template", "graphql", "cloudflare", "workers", "d1", "react", "fullstack"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "graphql": "^16.8.1",
+    "graphql-yoga": "^5.16.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.94.0"
+  }
+}

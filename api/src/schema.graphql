@@ -1,0 +1,76 @@
+# User type - Keep as is for authentication
+type User {
+  id: ID!
+  githubId: String!
+  username: String!
+  email: String
+  avatarUrl: String
+  name: String
+  createdAt: String!
+  lastLogin: String!
+}
+
+# TODO: Define your custom types here
+# Example:
+# type Item {
+#   id: ID!
+#   name: String!
+#   description: String
+#   userId: String
+#   user: User
+#   createdAt: String!
+#   updatedAt: String
+# }
+
+# TODO: Define your input types here
+# Example:
+# input ItemInput {
+#   name: String!
+#   description: String
+# }
+
+# input ItemUpdateInput {
+#   name: String
+#   description: String
+# }
+
+# TODO: Define your response types here
+# Example:
+# type ItemResponse {
+#   success: Boolean!
+#   id: ID
+#   item: Item
+#   error: String
+# }
+
+# Authentication response (keep as is)
+type AuthResponse {
+  success: Boolean!
+  token: String
+  user: User
+  error: String
+}
+
+type Query {
+  # Get current user (requires authentication)
+  me: User
+
+  # Health check
+  health: String!
+
+  # TODO: Add your queries here
+  # Example:
+  # items: [Item!]!
+  # item(id: ID!): Item
+}
+
+type Mutation {
+  # Authenticate with GitHub OAuth code (keep as is)
+  authenticateGitHub(code: String!): AuthResponse!
+
+  # TODO: Add your mutations here
+  # Example:
+  # createItem(input: ItemInput!): ItemResponse!
+  # updateItem(id: ID!, input: ItemUpdateInput!): ItemResponse!
+  # deleteItem(id: ID!): ItemResponse!
+}

@@ -1,0 +1,70 @@
+{
+  "projectName": "Full-Stack Template",
+  "description": "Full-stack React + GraphQL template with Cloudflare Workers, D1 Database, and GitHub OAuth authentication - designed for agentic coding with Claude",
+  "contextFiles": [
+    "README.md",
+    "TEMPLATE-GUIDE.md",
+    "ARCHITECTURE.md",
+    "web/src/App.jsx",
+    "web/src/lib/auth.js",
+    "web/src/lib/api.js",
+    "api/src/schema.graphql",
+    "api/src/resolvers.js",
+    "api/schema.sql"
+  ],
+  "excludePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "build/**",
+    ".wrangler/**",
+    "*.db",
+    "*.log",
+    ".env",
+    ".env.local"
+  ],
+  "preferences": {
+    "codeStyle": {
+      "indent": 2,
+      "quotes": "single",
+      "semicolons": true,
+      "trailingComma": "es5"
+    },
+    "framework": "react",
+    "backend": "cloudflare-workers",
+    "database": "d1-sqlite",
+    "api": "graphql",
+    "testing": "vitest",
+    "styling": "css"
+  },
+  "environment": {
+    "webUrl": "TODO: Add your GitHub Pages URL",
+    "apiUrl": "TODO: Add your Cloudflare Workers URL",
+    "localWebPort": 5173,
+    "localApiPort": 8787
+  },
+  "tasks": {
+    "setup": [
+      "Copy .env.example files and configure",
+      "Set up GitHub OAuth App",
+      "Create Cloudflare D1 database",
+      "Run database migrations",
+      "Deploy to production"
+    ],
+    "development": [
+      "Define data model in schema.sql",
+      "Create GraphQL schema and resolvers",
+      "Build React components",
+      "Add API functions",
+      "Write tests",
+      "Deploy and test"
+    ],
+    "common": [
+      "Run local development servers (/run-dev)",
+      "Test GraphQL API (/test-api)",
+      "Deploy web app (/deploy-web)",
+      "Deploy API (/deploy-api)",
+      "Generate new components (/generate-component)",
+      "Generate GraphQL schema (/generate-schema)"
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+# Cloudflare Workers Configuration
+# See: https://developers.cloudflare.com/workers/wrangler/configuration/
+
+# TODO: Update the name to match your API name
+name = "your-api-name"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Environment variables (non-sensitive)
+[vars]
+ENVIRONMENT = "development"
+
+# D1 Database Binding
+# TODO: Run `wrangler d1 create your-database-name` to create the database
+# Then update the database_id below with the ID from the output
+[[d1_databases]]
+binding = "DB"  # This will be available as env.DB in your Worker
+database_name = "your-database-name"
+database_id = "YOUR_DATABASE_ID_HERE"
+
+# Production environment overrides
+[env.production]
+vars = { ENVIRONMENT = "production" }
+
+# Staging environment (optional)
+[env.staging]
+vars = { ENVIRONMENT = "staging" }
+
+# Build configuration
+[build]
+command = ""  # No build step needed for plain JS
+
+# Workers configuration
+[observability]
+enabled = true  # Enable observability features
