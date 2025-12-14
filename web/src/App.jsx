@@ -6,16 +6,14 @@ import './App.css';
 // TODO: Import your custom components here
 // import { YourComponent } from './components/YourComponent';
 
-// TODO: Import your API functions
-// import { fetchYourData } from './lib/api';
+import { api } from './lib/api';
 
 function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  // TODO: Add your application state here
-  // const [yourData, setYourData] = useState([]);
+  const [retros, setRetros] = useState([]);
+  const [creatingRetro, setCreatingRetro] = useState(false);
 
   useEffect(() => {
     initializeAuth();
@@ -24,8 +22,7 @@ function App() {
 
   useEffect(() => {
     if (user) {
-      // TODO: Fetch your data when user is authenticated
-      // fetchYourData();
+      fetchRetros();
       setLoading(false);
     } else {
       setLoading(false);
@@ -59,24 +56,79 @@ function App() {
     }
   }
 
-  // TODO: Add your data fetching functions here
-  // async function fetchYourData() {
-  //   try {
-  //     setLoading(true);
-  //     setError(null);
-  //     const data = await loadYourData();
-  //     setYourData(data);
-  //   } catch (err) {
-  //     setError(err.message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // }
+  async function fetchRetros() {
+    try {
+      setError(null);
+      const query = `
+        query {
+          retrospectives {
+            id
+            title
+            status
+            createdAt
+            prUrl
+            creator {
+              username
+            }
+          }
+        }
+      `;
+      const data = await api.query(query);
+      setRetros(data.retrospectives || []);
+    } catch (err) {
+      console.error('Error fetching retros:', err);
+      setError(err.message);
+    }
+  }
+
+  async function handleStartRetro() {
+    try {
+      setCreatingRetro(true);
+      setError(null);
+
+      const mutation = `
+        mutation {
+          createRetrospective(input: { title: "Team Retrospective" }) {
+            success
+            retro {
+              id
+              title
+              branch
+              prUrl
+              status
+            }
+            error
+          }
+        }
+      `;
+
+      const data = await api.mutate(mutation);
+
+      if (data.createRetrospective.success) {
+        const newRetro = data.createRetrospective.retro;
+        setRetros([newRetro, ...retros]);
+
+        // Open PR in new tab
+        if (newRetro.prUrl) {
+          window.open(newRetro.prUrl, '_blank');
+        }
+
+        alert(`Retrospective created successfully!\nBranch: ${newRetro.branch}\nPR: ${newRetro.prUrl}`);
+      } else {
+        setError(data.createRetrospective.error || 'Failed to create retrospective');
+      }
+    } catch (err) {
+      console.error('Error creating retro:', err);
+      setError(err.message);
+    } finally {
+      setCreatingRetro(false);
+    }
+  }
 
   function handleSignOut() {
     auth.logout();
     setUser(null);
-    // TODO: Clear your application state
+    setRetros([]);
   }
 
   if (loading) {
@@ -106,20 +158,49 @@ function App() {
 
         {user ? (
           <>
-            {/* TODO: Add your authenticated content here */}
-            <div className="welcome-state">
-              <h2>Welcome, {user.name}!</h2>
-              <p>Start building your application here.</p>
-              <p className="hint">
-                Replace this placeholder with your own components and data.
-                Check out <code>TEMPLATE-GUIDE.md</code> for instructions.
-              </p>
+            <div className="retro-dashboard">
+              <div className="dashboard-header">
+                <h2>Retrospectives</h2>
+                <button
+                  onClick={handleStartRetro}
+                  disabled={creatingRetro}
+                  className="btn btn-primary"
+                >
+                  {creatingRetro ? 'Creating...' : '+ Start Retrospective'}
+                </button>
+              </div>
+
+              {retros.length === 0 ? (
+                <div className="empty-state">
+                  <p>No retrospectives yet. Click the button above to start your first retro!</p>
+                </div>
+              ) : (
+                <div className="retro-list">
+                  {retros.map(retro => (
+                    <div key={retro.id} className="retro-card">
+                      <h3>{retro.title}</h3>
+                      <p className="retro-meta">
+                        <span className="retro-status">{retro.status}</span>
+                        <span className="retro-creator">by {retro.creator.username}</span>
+                        <span className="retro-date">
+                          {new Date(retro.createdAt).toLocaleDateString()}
+                        </span>
+                      </p>
+                      {retro.prUrl && (
+                        <a href={retro.prUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                          View PR
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </>
         ) : (
           <div className="empty-state">
-            <h2>Welcome to Your App</h2>
-            <p>Please sign in with GitHub to get started</p>
+            <h2>Welcome to Retro Tool</h2>
+            <p>Please sign in with GitHub to start a retrospective</p>
           </div>
         )}
       </main>

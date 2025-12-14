@@ -32,6 +32,25 @@ export async function fetchGraphQL(query, variables = {}) {
   return result.data;
 }
 
+/**
+ * API utility object with helper methods
+ */
+export const api = {
+  /**
+   * Execute a GraphQL query
+   */
+  query: async (query, variables = {}) => {
+    return await fetchGraphQL(query, variables);
+  },
+
+  /**
+   * Execute a GraphQL mutation
+   */
+  mutate: async (mutation, variables = {}) => {
+    return await fetchGraphQL(mutation, variables);
+  },
+};
+
 // TODO: Add your API functions here
 // Example:
 // export async function loadYourData() {

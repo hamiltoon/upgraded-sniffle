@@ -1,8 +1,8 @@
-// TODO: Replace with your own values
-const API_URL = 'https://your-api.workers.dev/graphql';
-const GITHUB_CLIENT_ID = 'YOUR_GITHUB_CLIENT_ID';
+// Use environment variables from .env file
+const API_URL = import.meta.env.VITE_API_URL;
+const GITHUB_CLIENT_ID = import.meta.env.VITE_GITHUB_CLIENT_ID;
 const GITHUB_OAUTH_URL = 'https://github.com/login/oauth/authorize';
-const REDIRECT_URL = 'https://yourusername.github.io/your-repo/';
+const REDIRECT_URL = import.meta.env.VITE_REDIRECT_URL;
 
 export const auth = {
   getToken() {

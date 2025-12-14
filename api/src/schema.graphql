@@ -10,38 +10,197 @@ type User {
   lastLogin: String!
 }
 
-# TODO: Define your custom types here
-# Example:
-# type Item {
-#   id: ID!
-#   name: String!
-#   description: String
-#   userId: String
-#   user: User
-#   createdAt: String!
-#   updatedAt: String
-# }
+# Retrospective types
+type Retrospective {
+  id: ID!
+  title: String!
+  creator: User!
+  createdAt: String!
+  completedAt: String
+  updatedAt: String!
+  status: RetroStatus!
+  phase: Int!
+  branch: String!
+  prNumber: Int
+  prUrl: String
+  participants: [RetroParticipant!]!
+  tickets: [Ticket!]!
+  groups: [TicketGroup!]!
+  actionItems: [ActionItem!]!
+  settings: RetroSettings!
+}
 
-# TODO: Define your input types here
-# Example:
-# input ItemInput {
-#   name: String!
-#   description: String
-# }
+enum RetroStatus {
+  ADDING_TICKETS
+  GROUPING
+  VOTING
+  DISCUSSING
+  COMPLETED
+}
 
-# input ItemUpdateInput {
-#   name: String
-#   description: String
-# }
+type RetroParticipant {
+  name: String!
+  githubId: Int
+  type: ParticipantType!
+  joinedAt: String!
+}
 
-# TODO: Define your response types here
-# Example:
-# type ItemResponse {
-#   success: Boolean!
-#   id: ID
-#   item: Item
-#   error: String
-# }
+enum ParticipantType {
+  GITHUB
+  GUEST
+}
+
+type Ticket {
+  id: ID!
+  author: String!
+  authorGithubId: Int
+  authorType: ParticipantType!
+  category: TicketCategory!
+  content: String!
+  createdAt: String!
+  updatedAt: String!
+  groupId: ID
+}
+
+enum TicketCategory {
+  START
+  STOP
+  CONTINUE
+}
+
+type TicketGroup {
+  id: ID!
+  name: String!
+  createdBy: String!
+  createdAt: String!
+  tickets: [Ticket!]!
+  votes: Int!
+  comments: [Comment!]!
+  actionItems: [ActionItem!]!
+}
+
+type Comment {
+  author: String!
+  authorGithubId: Int
+  text: String!
+  createdAt: String!
+}
+
+type ActionItem {
+  id: ID!
+  title: String!
+  description: String
+  assignee: String
+  createdBy: String!
+  createdAt: String!
+  dueDate: String
+  status: ActionItemStatus!
+}
+
+enum ActionItemStatus {
+  OPEN
+  COMPLETED
+}
+
+type Vote {
+  targetId: ID!
+  targetType: VoteTargetType!
+  votes: Int!
+  voters: [String!]!
+}
+
+enum VoteTargetType {
+  GROUP
+  TICKET
+}
+
+type RetroSettings {
+  votesPerParticipant: Int!
+  allowGuestUsers: Boolean!
+  autoMergeOnClose: Boolean!
+}
+
+# Input types for retrospectives
+input CreateRetroInput {
+  title: String
+}
+
+input AddTicketInput {
+  retroId: ID!
+  category: TicketCategory!
+  content: String!
+  guestName: String
+}
+
+input UpdateTicketInput {
+  retroId: ID!
+  ticketId: ID!
+  content: String!
+}
+
+input CreateGroupInput {
+  retroId: ID!
+  name: String!
+}
+
+input UpdateGroupInput {
+  retroId: ID!
+  groupId: ID!
+  name: String
+  ticketIds: [ID!]
+}
+
+input VoteInput {
+  retroId: ID!
+  targetId: ID!
+  targetType: VoteTargetType!
+}
+
+input AddCommentInput {
+  retroId: ID!
+  groupId: ID!
+  text: String!
+}
+
+input CreateActionItemInput {
+  retroId: ID!
+  groupId: ID
+  title: String!
+  description: String
+  assignee: String
+  dueDate: String
+}
+
+# Response types for retrospectives
+type RetroResponse {
+  success: Boolean!
+  retro: Retrospective
+  error: String
+}
+
+type TicketResponse {
+  success: Boolean!
+  ticket: Ticket
+  error: String
+}
+
+type GroupResponse {
+  success: Boolean!
+  group: TicketGroup
+  error: String
+}
+
+type VoteResponse {
+  success: Boolean!
+  vote: Vote
+  error: String
+}
+
+type ActionItemResponse {
+  success: Boolean!
+  actionItem: ActionItem
+  error: String
+}
 
 # Authentication response (keep as is)
 type AuthResponse {
@@ -58,19 +217,38 @@ type Query {
   # Health check
   health: String!
 
-  # TODO: Add your queries here
-  # Example:
-  # items: [Item!]!
-  # item(id: ID!): Item
+  # Retrospective queries
+  retrospectives: [Retrospective!]!
+  retrospective(id: ID!): Retrospective
+  activeRetrospectives: [Retrospective!]!
 }
 
 type Mutation {
   # Authenticate with GitHub OAuth code (keep as is)
   authenticateGitHub(code: String!): AuthResponse!
 
-  # TODO: Add your mutations here
-  # Example:
-  # createItem(input: ItemInput!): ItemResponse!
-  # updateItem(id: ID!, input: ItemUpdateInput!): ItemResponse!
-  # deleteItem(id: ID!): ItemResponse!
+  # Retrospective mutations
+  createRetrospective(input: CreateRetroInput): RetroResponse!
+  advancePhase(retroId: ID!): RetroResponse!
+  closeRetrospective(retroId: ID!): RetroResponse!
+
+  # Ticket mutations
+  addTicket(input: AddTicketInput!): TicketResponse!
+  updateTicket(input: UpdateTicketInput!): TicketResponse!
+  deleteTicket(retroId: ID!, ticketId: ID!): RetroResponse!
+
+  # Group mutations
+  createGroup(input: CreateGroupInput!): GroupResponse!
+  updateGroup(input: UpdateGroupInput!): GroupResponse!
+  deleteGroup(retroId: ID!, groupId: ID!): RetroResponse!
+
+  # Voting mutations
+  vote(input: VoteInput!): VoteResponse!
+  unvote(input: VoteInput!): VoteResponse!
+
+  # Comment mutations
+  addComment(input: AddCommentInput!): GroupResponse!
+
+  # Action item mutations
+  createActionItem(input: CreateActionItemInput!): ActionItemResponse!
 }

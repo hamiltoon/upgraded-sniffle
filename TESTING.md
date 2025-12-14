@@ -1,4 +1,4 @@
-# Testing Guide
+1. # Testing Guide
 
 This template includes a complete testing infrastructure with Vitest, but the testing dependencies are **not pre-installed** to keep the repository lightweight.
 
